@@ -40,6 +40,8 @@ interface ExtratoExibicao extends Extrato {
   selected?: boolean;
 }
 
+const UUID_REGEX = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+
 export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPageProps) {
   const [extratos, setExtratos] = useState<ExtratoExibicao[]>([]);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
@@ -54,9 +56,15 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
 
   const { user } = useAuth();
 
-  const hasRealSupabase = import.meta.env.VITE_SUPABASE_URL &&
+  const hasRealSupabase =
+    import.meta.env.VITE_SUPABASE_URL &&
     import.meta.env.VITE_SUPABASE_ANON_KEY &&
     import.meta.env.VITE_SUPABASE_URL !== 'undefined';
+
+  const isValidUUID = (id: string | null | undefined): boolean => {
+    if (!id) return false;
+    return UUID_REGEX.test(id);
+  };
 
   useEffect(() => {
     if (user) {
@@ -64,11 +72,6 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
       loadCategorias();
     }
   }, [user]);
-
-  const isValidUUID = (id: string | null | undefined) => {
-    if (!id) return false;
-    return /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(id);
-  };
 
   const loadExtratos = async () => {
     if (!user) return;
@@ -128,10 +131,10 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
   const parseOFXString = (ofxText: string) => {
     const transactions: any[] = [];
     const transactionBlocks = ofxText.split('<STMTTRN>');
-    
+
     for (let i = 1; i < transactionBlocks.length; i++) {
       const block = transactionBlocks[i].split('</STMTTRN>')[0];
-      
+
       const amtMatch = block.match(/<TRNAMT>([^<\r\n]+)/);
       const memoMatch = block.match(/<MEMO>([^<\r\n]+)/);
       const dateMatch = block.match(/<DTPOSTED>([^<\r\n]+)/);
@@ -139,7 +142,7 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
       if (amtMatch && memoMatch) {
         const valor = parseFloat(amtMatch[1]);
         const descricao = memoMatch[1].trim();
-        
+
         let dataFormatada = new Date().toISOString().split('T')[0];
         if (dateMatch && dateMatch[1].length >= 8) {
           const yyyy = dateMatch[1].substring(0, 4);
@@ -152,7 +155,7 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
           descricao,
           valor: Math.abs(valor),
           data: dataFormatada,
-          tipo: valor >= 0 ? 'receita' : 'despesa'
+          tipo: valor >= 0 ? 'receita' : 'despesa',
         });
       }
     }
@@ -162,7 +165,7 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
   const identificarCategoria = (descricao: string, tipo: 'receita' | 'despesa', cats: Categoria[]) => {
     const descLower = descricao.toLowerCase();
     let nomeCategoria = 'Outros';
-    
+
     if (tipo === 'receita') {
       if (descLower.includes('salario') || descLower.includes('vencimento')) nomeCategoria = 'Salário';
       else if (descLower.includes('rendimento') || descLower.includes('aplicacao')) nomeCategoria = 'Investimentos';
@@ -177,23 +180,34 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
       else if (descLower.includes('ifood') || descLower.includes('delivery')) nomeCategoria = 'Delivery';
     }
 
-    const encontrada = cats.find(c => c.nome.toLowerCase() === nomeCategoria.toLowerCase());
-    
-    if (encontrada) {
-      return encontrada.id;
-    }
-    
-    const categoriaPadrao = cats.find(c => c.nome.toLowerCase() === 'outros');
+    const encontrada = cats.find((c) => c.nome.toLowerCase() === nomeCategoria.toLowerCase());
+    if (encontrada) return encontrada.id;
+
+    const categoriaPadrao = cats.find((c) => c.nome.toLowerCase() === 'outros');
     return categoriaPadrao ? categoriaPadrao.id : null;
   };
 
   const processFileUpload = async (file: File) => {
-    if (!user) return;
+    if (!user) {
+      console.log('processFileUpload: sem user');
+      return;
+    }
+
+    console.log('processFileUpload: user.id =', user.id);
+
+    if (!isValidUUID(user.id)) {
+      console.log('UUID inválido:', user.id);
+      setToast({
+        message: 'Sessão inválida. Faça logout e login novamente.',
+        type: 'error',
+      });
+      return;
+    }
 
     if (file.name.toLowerCase().endsWith('.pdf')) {
-      setToast({ 
-        message: 'Aviso: Para extratos em PDF, configure uma API de conversão. Use o formato .ofx para processamento imediato nativo!', 
-        type: 'error' 
+      setToast({
+        message: 'Aviso: Para extratos em PDF, configure uma API de conversão. Use o formato .ofx para processamento imediato nativo!',
+        type: 'error',
       });
       return;
     }
@@ -208,7 +222,7 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
       setUploadProgress(40);
 
       const transacoesReais = parseOFXString(fileText);
-      
+
       if (transacoesReais.length === 0) {
         throw new Error('Nenhuma transação foi detectada dentro deste arquivo .ofx.');
       }
@@ -216,19 +230,21 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
 
       let totalReceitas = 0;
       let totalDespesas = 0;
-      
-      transacoesReais.forEach(t => {
+
+      transacoesReais.forEach((t) => {
         if (t.tipo === 'receita') totalReceitas += t.valor;
         else totalDespesas += t.valor;
       });
 
-      const datas = transacoesReais.map(t => new Date(t.data).getTime());
+      const datas = transacoesReais.map((t) => new Date(t.data).getTime());
       const minDate = new Date(Math.min(...datas)).toISOString().split('T')[0];
       const maxDate = new Date(Math.max(...datas)).toISOString().split('T')[0];
 
       const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
       const refDate = new Date(minDate);
       const periodoReferencia = `${meses[refDate.getMonth()]} ${refDate.getFullYear()}`;
+
+      console.log('Tentando inserir extrato com user_id =', user.id);
 
       const { data: extratoData, error: extratoError } = await supabase
         .from('extratos')
@@ -245,7 +261,10 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
         .select()
         .single();
 
-      if (extratoError) throw extratoError;
+      if (extratoError) {
+        console.error('Erro ao inserir extrato:', extratoError);
+        throw extratoError;
+      }
 
       let cats = categorias;
       if (cats.length === 0) {
@@ -254,18 +273,16 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
         setCategorias(cats);
       }
 
-      const transacoesProntas = transacoesReais.map(t => ({
+      const transacoesProntas = transacoesReais.map((t) => ({
         extrato_id: extratoData.id,
         descricao: t.descricao,
         valor: t.valor,
         data: t.data,
         tipo: t.tipo,
-        categoria_id: identificarCategoria(t.descricao, t.tipo, cats)
+        categoria_id: identificarCategoria(t.descricao, t.tipo, cats),
       }));
 
-      const { error: transacoesError } = await supabase
-        .from('transacoes')
-        .insert(transacoesProntas);
+      const { error: transacoesError } = await supabase.from('transacoes').insert(transacoesProntas);
 
       if (transacoesError) throw transacoesError;
 
@@ -280,14 +297,14 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
         .order('created_at', { ascending: false });
 
       if (novosExtratos) {
-        const atualizadosComSelecao = novosExtratos.map(e => ({
+        const atualizadosComSelecao = novosExtratos.map((e) => ({
           ...e,
-          selected: e.id === extratoData.id || selectedExtratos.some(se => se.id === e.id)
+          selected: e.id === extratoData.id || selectedExtratos.some((se) => se.id === e.id),
         }));
         setExtratos(atualizadosComSelecao);
-        
+
         const limposParaEnviar = atualizadosComSelecao
-          .filter(e => e.selected)
+          .filter((e) => e.selected)
           .map(({ selected, ...resto }) => resto as Extrato);
         onSelectionChange(limposParaEnviar);
       }
@@ -383,7 +400,9 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
         onDragOver={handleDrag}
         onDrop={handleDrop}
         className={`relative border-2 border-dashed rounded-2xl p-12 text-center transition-all cursor-pointer ${
-          dragActive ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 hover:border-blue-400'
+          dragActive
+            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+            : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 hover:border-blue-400'
         }`}
       >
         {uploading ? (
@@ -400,7 +419,18 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
                 <div className="relative w-16 h-16 mx-auto">
                   <div className="absolute inset-0 rounded-full border-4 border-gray-200 dark:border-gray-700"></div>
                   <svg className="absolute inset-0 w-16 h-16 transform -rotate-90" viewBox="0 0 64 64">
-                    <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeWidth="4" className="text-blue-500" strokeDasharray={175.93} strokeDashoffset={175.93 - (175.93 * uploadProgress) / 100} strokeLinecap="round" />
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="28"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                      className="text-blue-500"
+                      strokeDasharray={175.93}
+                      strokeDashoffset={175.93 - (175.93 * uploadProgress) / 100}
+                      strokeLinecap="round"
+                    />
                   </svg>
                   <div className="absolute inset-0 flex items-center justify-center">
                     <FileText className="w-6 h-6 text-blue-500" />
@@ -452,7 +482,14 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
           <div className="divide-y divide-gray-200 dark:divide-gray-700">
             {extratos.map((extrato) => (
               <div key={extrato.id} className="p-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                <button onClick={() => toggleExtratoSelection(extrato)} className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${extrato.selected ? 'bg-blue-500 border-blue-500 text-white' : 'border-gray-300 dark:border-gray-600 hover:border-blue-400'}`}>
+                <button
+                  onClick={() => toggleExtratoSelection(extrato)}
+                  className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${
+                    extrato.selected
+                      ? 'bg-blue-500 border-blue-500 text-white'
+                      : 'border-gray-300 dark:border-gray-600 hover:border-blue-400'
+                  }`}
+                >
                   {extrato.selected && <Check className="w-4 h-4" />}
                 </button>
                 <div className="w-12 h-12 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
@@ -464,7 +501,9 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
                     <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
                       <Calendar className="w-4 h-4" /> {extrato.periodo_referencia}
                     </div>
-                    <span className="text-xs text-gray-400 dark:text-gray-500">{new Date(extrato.created_at).toLocaleString('pt-BR')}</span>
+                    <span className="text-xs text-gray-400 dark:text-gray-500">
+                      {new Date(extrato.created_at).toLocaleString('pt-BR')}
+                    </span>
                   </div>
                 </div>
                 <div className="hidden sm:flex items-center gap-6 text-sm">
@@ -477,7 +516,10 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
                     <p className="font-medium text-red-600 dark:text-red-400">{formatCurrency(extrato.total_despesas)}</p>
                   </div>
                 </div>
-                <button onClick={() => handleDeleteExtrato(extrato.id)} className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
+                <button
+                  onClick={() => handleDeleteExtrato(extrato.id)}
+                  className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                >
                   <Trash2 className="w-5 h-5" />
                 </button>
               </div>
