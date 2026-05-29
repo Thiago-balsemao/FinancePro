@@ -28,7 +28,9 @@ export function ConfiguracoesPage() {
     email: '',
   });
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(
+    null,
+  );
   const [notifications, setNotifications] = useState({
     email: true,
     metas: true,
@@ -42,7 +44,7 @@ export function ConfiguracoesPage() {
   const loadProfile = async () => {
     if (!user) return;
     setProfile({
-      nome: user.nome || '',
+      nome: (user as any).nome || user.user_metadata?.nome || '',
       email: user.email || '',
     });
   };
@@ -91,239 +93,208 @@ export function ConfiguracoesPage() {
   ];
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="max-w-3xl space-y-8 mx-auto"> {/* Adicionado mx-auto aqui */}
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-          Configurações
-        </h1>
-        <p className="text-gray-500 dark:text-gray-400">
-          Gerencie suas preferências e conta
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold text-text-primary">Configurações</h1>
+        <p className="text-sm text-text-secondary">
+          Gerencie seu perfil, notificações e preferências da conta
         </p>
-      </div>
+      </header>
 
-      {/* Profile Section */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-            <User className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div>
-            <h2 className="font-semibold text-gray-900 dark:text-white">
-              Perfil
-            </h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Informações básicas da sua conta
-            </p>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Nome
-            </label>
-            <input
-              type="text"
-              value={profile.nome}
-              onChange={(e) =>
-                setProfile({ ...profile, nome: e.target.value })
-              }
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              placeholder="Seu nome"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Email
-            </label>
-            <input
-              type="email"
-              value={profile.email}
-              disabled
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
-            />
-          </div>
-
-          <button
-            onClick={handleSaveProfile}
-            disabled={saving}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500 hover:bg-blue-600 text-white font-medium transition-colors disabled:opacity-50"
-          >
-            <Save className="w-4 h-4" />
-            {saving ? 'Salvando...' : 'Salvar Alterações'}
-          </button>
-        </div>
-      </div>
-
-      {/* Appearance */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-lg bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center">
-            {theme === 'light' ? (
-              <Sun className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
-            ) : (
-              <Moon className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
-            )}
-          </div>
-          <div>
-            <h2 className="font-semibold text-gray-900 dark:text-white">
-              Aparência
-            </h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Personalize a aparência do aplicativo
-            </p>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-medium text-gray-900 dark:text-white">
-                Tema
-              </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Atual: {theme === 'light' ? 'Claro' : 'Escuro'}
-              </p>
-            </div>
-            <button
-              onClick={toggleTheme}
-              className="relative w-14 h-8 rounded-full bg-gray-200 dark:bg-gray-700 transition-colors"
-            >
-              <div
-                className={`absolute top-1 w-6 h-6 rounded-full bg-white dark:bg-gray-300 shadow transition-transform ${
-                  theme === 'dark' ? 'left-7' : 'left-1'
-                }`}
-              >
-                <div className="flex items-center justify-center w-full h-full">
-                  {theme === 'light' ? (
-                    <Sun className="w-4 h-4 text-yellow-500" />
-                  ) : (
-                    <Moon className="w-4 h-4 text-blue-500" />
-                  )}
-                </div>
-              </div>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Notifications */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-            <Bell className="w-5 h-5 text-green-600 dark:text-green-400" />
-          </div>
-          <div>
-            <h2 className="font-semibold text-gray-900 dark:text-white">
-              Notificações
-            </h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Configure quando deseja receber alertas
-            </p>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <label className="flex items-center justify-between">
-            <div>
-              <p className="font-medium text-gray-900 dark:text-white">
-                Alertas de Email
-              </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Receba resumos periódicos por email
-              </p>
-            </div>
-            <input
-              type="checkbox"
-              checked={notifications.email}
-              onChange={(e) =>
-                setNotifications({ ...notifications, email: e.target.checked })
-              }
-              className="w-5 h-5 rounded text-blue-500 focus:ring-blue-500"
-            />
-          </label>
-
-          <label className="flex items-center justify-between">
-            <div>
-              <p className="font-medium text-gray-900 dark:text-white">
-                Lembretes de Metas
-              </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Alertas sobre o progresso das metas
-              </p>
-            </div>
-            <input
-              type="checkbox"
-              checked={notifications.metas}
-              onChange={(e) =>
-                setNotifications({ ...notifications, metas: e.target.checked })
-              }
-              className="w-5 h-5 rounded text-blue-500 focus:ring-blue-500"
-            />
-          </label>
-
-          <label className="flex items-center justify-between">
-            <div>
-              <p className="font-medium text-gray-900 dark:text-white">
-                Alertas de Orçamento
-              </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Quando uma categoria ultrapassar o limite
-              </p>
-            </div>
-            <input
-              type="checkbox"
-              checked={notifications.orcamentos}
-              onChange={(e) =>
-                setNotifications({
-                  ...notifications,
-                  orcamentos: e.target.checked,
-                })
-              }
-              className="w-5 h-5 rounded text-blue-500 focus:ring-blue-500"
-            />
-          </label>
-        </div>
-      </div>
-
-      {/* Menu Items */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-        {menuItems.map((item, index) => (
-          <button
-            key={index}
-            onClick={item.action}
-            className="w-full flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors text-left"
-          >
+      {/* Seções principais */}
+      <div className="space-y-6">
+        {/* Perfil + Tema */}
+        <section className="bg-surface rounded-xl border border-border p-5 flex flex-col gap-6">
+          <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                <item.icon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
+                <User className="w-4 h-4 text-primary" />
               </div>
               <div>
-                <p className="font-medium text-gray-900 dark:text-white">
-                  {item.title}
-                </p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {item.description}
+                <h2 className="text-sm font-semibold text-text-primary">Perfil</h2>
+                <p className="text-xs text-text-secondary">
+                  Informações básicas da sua conta
                 </p>
               </div>
             </div>
-            <ChevronRight className="w-5 h-5 text-gray-400" />
+
+            {/* Tema claro/escuro */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border text-xs text-text-secondary hover:bg-primary-light/10 hover:text-primary transition-colors"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="w-3.5 h-3.5" />
+                  <span>Tema claro</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5" />
+                  <span>Tema escuro</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="grid gap-4">
+            <div>
+              <label className="block text-xs font-medium text-text-secondary mb-1.5">
+                Nome
+              </label>
+              <input
+                type="text"
+                value={profile.nome}
+                onChange={(e) => setProfile({ ...profile, nome: e.target.value })}
+                className="w-full px-3 py-2.5 rounded-lg border border-border bg-layout text-text-primary text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none" // Alterado bg-background para bg-layout
+                placeholder="Seu nome"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-text-secondary mb-1.5">
+                Email
+              </label>
+              <input
+                type="email"
+                value={profile.email}
+                disabled
+                className="w-full px-3 py-2.5 rounded-lg border border-border bg-layout text-text-secondary text-sm cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              onClick={handleSaveProfile}
+              disabled={saving}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors disabled:opacity-60"
+            >
+              <Save className="w-4 h-4" />
+              {saving ? 'Salvando...' : 'Salvar alterações'}
+            </button>
+          </div>
+        </section>
+
+        {/* Notificações */}
+        <section className="bg-surface rounded-xl border border-border p-5 space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-emerald-500/10 flex items-center justify-center">
+              <Bell className="w-4 h-4 text-emerald-400" />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-text-primary">Notificações</h2>
+              <p className="text-xs text-text-secondary">
+                Escolha quais alertas você quer receber
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <label className="flex items-center justify-between gap-4 rounded-lg px-3 py-2 hover:bg-layout/70 transition-colors">
+              <div>
+                <p className="text-sm font-medium text-text-primary">Alertas de email</p>
+                <p className="text-xs text-text-secondary">
+                  Receba resumos periódicos por email
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={notifications.email}
+                onChange={(e) =>
+                  setNotifications({ ...notifications, email: e.target.checked })
+                }
+                className="w-5 h-5 rounded text-primary focus:ring-primary"
+              />
+            </label>
+
+            <label className="flex items-center justify-between gap-4 rounded-lg px-3 py-2 hover:bg-layout/70 transition-colors">
+              <div>
+                <p className="text-sm font-medium text-text-primary">
+                  Lembretes de metas
+                </p>
+                <p className="text-xs text-text-secondary">
+                  Alertas sobre o progresso das suas metas
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={notifications.metas}
+                onChange={(e) =>
+                  setNotifications({ ...notifications, metas: e.target.checked })
+                }
+                className="w-5 h-5 rounded text-primary focus:ring-primary"
+              />
+            </label>
+
+            <label className="flex items-center justify-between gap-4 rounded-lg px-3 py-2 hover:bg-layout/70 transition-colors">
+              <div>
+                <p className="text-sm font-medium text-text-primary">
+                  Alertas de orçamento
+                </p>
+                <p className="text-xs text-text-secondary">
+                  Quando uma categoria ultrapassar o limite
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={notifications.orcamentos}
+                onChange={(e) =>
+                  setNotifications({
+                    ...notifications,
+                    orcamentos: e.target.checked,
+                  })
+                }
+                className="w-5 h-5 rounded text-primary focus:ring-primary"
+              />
+            </label>
+          </div>
+        </section>
+
+        {/* Atalhos / Outras configurações */}
+        <section className="bg-surface rounded-xl border border-border divide-y divide-border">
+          {menuItems.map((item, index) => (
+            <button
+              key={index}
+              onClick={item.action}
+              className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-layout/70 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-layout flex items-center justify-center">
+                  <item.icon className="w-4 h-4 text-text-secondary" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-text-primary">
+                    {item.title}
+                  </p>
+                  <p className="text-xs text-text-secondary">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-text-secondary" />
+            </button>
+          ))}
+        </section>
+
+        {/* Sair */}
+        <section className="flex justify-between items-center pt-2">
+          <div className="text-xs text-text-secondary">
+            Conectado como{' '}
+            <span className="font-medium text-text-primary">{profile.email}</span>
+          </div>
+          <button
+            onClick={handleSignOut}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-red-500/40 text-xs font-medium text-red-400 hover:bg-red-500/10 transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            Sair da conta
           </button>
-        ))}
+        </section>
       </div>
 
-      {/* Sign Out */}
-      <button
-        onClick={handleSignOut}
-        className="w-full flex items-center justify-center gap-2 p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 font-medium hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
-      >
-        <LogOut className="w-5 h-5" />
-        Sair da Conta
-      </button>
-
-      {/* Toast */}
       {toast && (
         <Toast
           message={toast.message}

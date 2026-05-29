@@ -11,7 +11,7 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { Extrato, Categoria } from '../types/database';
+import { Extrato, Categoria, Transacao } from '../types/database'; // Adicionado Transacao aqui
 import { useAuth } from '../contexts/AuthContext';
 import { Toast } from './Toast';
 
@@ -32,6 +32,11 @@ const DEMO_CATEGORIAS: Categoria[] = [
   { id: '9', nome: 'Compras', tipo: 'despesa', cor: '#a855f7', icone: 'shopping-bag', ordem: 9 },
   { id: '10', nome: 'Delivery', tipo: 'despesa', cor: '#eab308', icone: 'bike', ordem: 10 },
   { id: '11', nome: 'Serviços', tipo: 'despesa', cor: '#6366f1', icone: 'wrench', ordem: 11 },
+  { id: '12', nome: 'Outros', tipo: 'despesa', cor: '#9ca3af', icone: 'tag', ordem: 99 },
+  { id: '13', nome: 'Outros Rendimentos', tipo: 'receita', cor: '#9ca3af', icone: 'tag', ordem: 98 },
+  { id: '14', nome: 'Pessoas / Transferências', tipo: 'despesa', cor: '#0f766e', icone: 'users', ordem: 30 },
+  { id: '15', nome: 'Posto / Combustível', tipo: 'despesa', cor: '#f97316', icone: 'fuel', ordem: 31 },
+  { id: '16', nome: 'Empresas (Outros)', tipo: 'despesa', cor: '#6b7280', icone: 'building-2', ordem: 32 },
 ];
 
 let demoExtratos: Extrato[] = [];
@@ -40,7 +45,9 @@ interface ExtratoExibicao extends Extrato {
   selected?: boolean;
 }
 
-const UUID_REGEX = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+const UUID_REGEX = new RegExp(
+  '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+);
 
 export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPageProps) {
   const [extratos, setExtratos] = useState<ExtratoExibicao[]>([]);
@@ -162,28 +169,313 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
     return transactions;
   };
 
-  const identificarCategoria = (descricao: string, tipo: 'receita' | 'despesa', cats: Categoria[]) => {
+  const identificarCategoria = (
+    descricao: string,
+    tipo: 'receita' | 'despesa',
+    cats: Categoria[]
+  ) => {
     const descLower = descricao.toLowerCase();
     let nomeCategoria = 'Outros';
 
+    // ------------ RECEITAS ------------
     if (tipo === 'receita') {
-      if (descLower.includes('salario') || descLower.includes('vencimento')) nomeCategoria = 'Salário';
-      else if (descLower.includes('rendimento') || descLower.includes('aplicacao')) nomeCategoria = 'Investimentos';
-      else if (descLower.includes('freelance') || descLower.includes('job')) nomeCategoria = 'Freelance';
-      else nomeCategoria = 'Outros Rendimentos';
+      if (
+        descLower.includes('salario') ||
+        descLower.includes('salário') ||
+        descLower.includes('vencimento') ||
+        descLower.includes('folha de pagamento')
+      ) {
+        nomeCategoria = 'Salário';
+      } else if (
+        descLower.includes('rendimento') ||
+        descLower.includes('rendimentos') ||
+        descLower.includes('juros') ||
+        descLower.includes('aplicacao') ||
+        descLower.includes('aplicação') ||
+        descLower.includes('tesouro') ||
+        descLower.includes('cdb') ||
+        descLower.includes('lci') ||
+        descLower.includes('lca')
+      ) {
+        nomeCategoria = 'Investimentos';
+      } else if (
+        descLower.includes('freelance') ||
+        descLower.includes('freela') ||
+        descLower.includes('job') ||
+        descLower.includes('servico') ||
+        descLower.includes('serviço') ||
+        descLower.includes('projeto')
+      ) {
+        nomeCategoria = 'Freelance';
+      } else {
+        nomeCategoria = 'Outros Rendimentos';
+      }
+
+    // ------------ DESPESAS ------------
     } else {
-      if (descLower.includes('aluguel') || descLower.includes('condominio') || descLower.includes('luz') || descLower.includes('agua')) nomeCategoria = 'Moradia';
-      else if (descLower.includes('comercial nunes') || descLower.includes('mercado') || descLower.includes('supermercado')) nomeCategoria = 'Alimentação';
-      else if (descLower.includes('uber') || descLower.includes('posto') || descLower.includes('combustivel') || descLower.includes('carro')) nomeCategoria = 'Transporte';
-      else if (descLower.includes('cinema') || descLower.includes('show') || descLower.includes('jogos')) nomeCategoria = 'Lazer';
-      else if (descLower.includes('farmacia') || descLower.includes('hospital') || descLower.includes('medico')) nomeCategoria = 'Saúde';
-      else if (descLower.includes('ifood') || descLower.includes('delivery')) nomeCategoria = 'Delivery';
+      // 1) Delivery (antes de alimentação)
+      if (
+        descLower.includes('ifood') ||
+        descLower.includes('rappi') ||
+        descLower.includes('ubereats') ||
+        descLower.includes('uber eats') ||
+        descLower.includes('delivery')
+      ) {
+        nomeCategoria = 'Delivery';
+
+      // 2) Alimentação (mercados, restaurantes, churrascaria, etc.)
+      } else if (
+        descLower.includes('supermercado') ||
+        descLower.includes('supermecado') ||
+        descLower.includes('mercado') ||
+        descLower.includes('mercadinho') ||
+        descLower.includes('hortifruti') ||
+        descLower.includes('acougue') ||
+        descLower.includes('açougue') ||
+        descLower.includes('padaria') ||
+        descLower.includes('mercearia') ||
+        descLower.includes('restaurante') ||
+        descLower.includes('lanchonete') ||
+        descLower.includes('fast food') ||
+        descLower.includes('burger') ||
+        descLower.includes('burguer') ||
+        descLower.includes('pizza') ||
+        descLower.includes('sushi') ||
+        descLower.includes('churrascaria') ||
+        descLower.includes('currascaria') || // erro comum de digitação
+        descLower.includes('churrasco') ||
+        descLower.includes('pao de acucar') ||
+        descLower.includes('pão de açúcar') ||
+        descLower.includes('carrefour') ||
+        descLower.includes('extra hiper') ||
+        descLower.includes('atacadao') ||
+        descLower.includes('atacadão') ||
+        descLower.includes('assai') ||
+        descLower.includes('comercial nunes')
+      ) {
+        nomeCategoria = 'Alimentação';
+
+      // 3) Transporte (uber, ônibus etc. — mas não posto ainda)
+      } else if (
+        descLower.includes('uber') ||
+        descLower.includes('99pop') ||
+        descLower.includes('99 pop') ||
+        descLower.includes('99 app') ||
+        descLower.includes('cabify') ||
+        descLower.includes('onibus') ||
+        descLower.includes('ônibus') ||
+        descLower.includes('metro') ||
+        descLower.includes('metrô') ||
+        descLower.includes('bilhete unico') ||
+        descLower.includes('bilhete único')
+      ) {
+        nomeCategoria = 'Transporte';
+
+      // 4) Moradia
+      } else if (
+        descLower.includes('aluguel') ||
+        descLower.includes('condominio') ||
+        descLower.includes('condomínio') ||
+        descLower.includes('iptu') ||
+        descLower.includes('energia') ||
+        descLower.includes('enel') ||
+        descLower.includes('eletropaulo') ||
+        descLower.includes('cemig') ||
+        descLower.includes('copel') ||
+        descLower.includes('agua') ||
+        descLower.includes('água') ||
+        descLower.includes('copasa') ||
+        descLower.includes('sabesp') ||
+        descLower.includes('sanepar') ||
+        descLower.includes('gas encanado') ||
+        descLower.includes('gás encanado') ||
+        descLower.includes('comgas') ||
+        descLower.includes('comgás') ||
+        descLower.includes('internet') ||
+        descLower.includes('vivo fibra') ||
+        descLower.includes('claro fibra') ||
+        descLower.includes('net ') ||
+        descLower.includes('tim fibra')
+      ) {
+        nomeCategoria = 'Moradia';
+
+      // 5) Saúde
+      } else if (
+        descLower.includes('farmacia') ||
+        descLower.includes('farmácia') ||
+        descLower.includes('drogaria') ||
+        descLower.includes('drogasil') ||
+        descLower.includes('droga raia') ||
+        descLower.includes('drogaraia') ||
+        descLower.includes('ultrafarma') ||
+        descLower.includes('hospital') ||
+        descLower.includes('clinica') ||
+        descLower.includes('clínica') ||
+        descLower.includes('consulta') ||
+        descLower.includes('dentista') ||
+        descLower.includes('odonto') ||
+        descLower.includes('laboratorio') ||
+        descLower.includes('laboratório') ||
+        descLower.includes('exame') ||
+        descLower.includes('plano de saude') ||
+        descLower.includes('plano de saúde') ||
+        descLower.includes('unimed') ||
+        descLower.includes('bradesco saude') ||
+        descLower.includes('sulamerica')
+      ) {
+        nomeCategoria = 'Saúde';
+
+      // 6) Educação
+      } else if (
+        descLower.includes('faculdade') ||
+        descLower.includes('universidade') ||
+        descLower.includes('curso') ||
+        descLower.includes('cursinho') ||
+        descLower.includes('escola') ||
+        descLower.includes('colegio') ||
+        descLower.includes('colégio') ||
+        descLower.includes('pos-grad') ||
+        descLower.includes('pós-grad') ||
+        descLower.includes('graduacao') ||
+        descLower.includes('graduação') ||
+        descLower.includes('udemy') ||
+        descLower.includes('alura') ||
+        descLower.includes('coursera')
+      ) {
+        nomeCategoria = 'Educação';
+
+      // 7) Lazer / assinaturas
+      } else if (
+        descLower.includes('cinema') ||
+        descLower.includes('ingresso') ||
+        descLower.includes('show') ||
+        descLower.includes('teatro') ||
+        descLower.includes('spotify') ||
+        descLower.includes('netflix') ||
+        descLower.includes('prime video') ||
+        descLower.includes('amazon prime') ||
+        descLower.includes('disney+') ||
+        descLower.includes('disney +') ||
+        descLower.includes('hbo') ||
+        descLower.includes('xbox') ||
+        descLower.includes('playstation') ||
+        descLower.includes('psn') ||
+        descLower.includes('steam') ||
+        descLower.includes('game pass') ||
+        descLower.includes('jogos')
+      ) {
+        nomeCategoria = 'Lazer';
+
+      // 8) Compras
+      } else if (
+        descLower.includes('americanas') ||
+        descLower.includes('magalu') ||
+        descLower.includes('magazine luiza') ||
+        descLower.includes('amazon') ||
+        descLower.includes('mercado livre') ||
+        descLower.includes('mercadolivre') ||
+        descLower.includes('shopee') ||
+        descLower.includes('shein') ||
+        descLower.includes('shopping') ||
+        descLower.includes('renner') ||
+        descLower.includes('riachuelo') ||
+        descLower.includes('c&a') ||
+        descLower.includes('zara') ||
+        descLower.includes('hm ') ||
+        descLower.includes('h&m')
+      ) {
+        nomeCategoria = 'Compras';
+
+      // 9) Serviços genéricos (prestadores físicos)
+      } else if (
+        descLower.includes('manutencao') ||
+        descLower.includes('manutenção') ||
+        descLower.includes('barbearia') ||
+        descLower.includes('cabeleireiro') ||
+        descLower.includes('cabelereiro') ||
+        descLower.includes('estetica') ||
+        descLower.includes('estética') ||
+        descLower.includes('salao') ||
+        descLower.includes('salão') ||
+        descLower.includes('advogado') ||
+        descLower.includes('contabil') ||
+        descLower.includes('contábil') ||
+        descLower.includes('cartorio') ||
+        descLower.includes('cartório')
+      ) {
+        nomeCategoria = 'Serviços';
+
+      // ---- BLOCO NOVO: PESSOAS / POSTO / SERVIÇOS / EMPRESAS ----
+
+      // 10.1) Pix para PESSOAS (CPF mascarado ou sem “LTDA/S.A.”)
+      } else if (
+        descLower.includes('transferência enviada pelo pix') &&
+        (
+          descLower.includes('•••.') || // padrão de CPF mascarado do extrato que você mostrou
+          descLower.includes(' •••') || // variação
+          (!descLower.includes('ltda') && !descLower.includes('/0001-') && !descLower.includes('s.a')) // não aparenta ser CNPJ
+        )
+      ) {
+        nomeCategoria = 'Pessoas / Transferências';
+
+      // 10.2) POSTO / ABASTECEDORA (combustível)
+      } else if (
+        descLower.includes('abastecedora') ||
+        descLower.includes('posto ') ||
+        descLower.includes('posto-') ||
+        descLower.includes('posto,') ||
+        descLower.includes(' combustivel') ||
+        descLower.includes(' combustível') ||
+        descLower.includes('diesel') ||
+        descLower.includes('gasolina')
+      ) {
+        nomeCategoria = 'Posto / Combustível';
+
+      // 10.3) SERVIÇOS de telecom/financeiros específicos que você mostrou
+      } else if (
+        descLower.includes('tim s a') ||
+        descLower.includes('tim s.a') ||
+        descLower.includes(' tim ') ||
+        descLower.includes('ggmax') ||
+        descLower.includes('nuvei') ||
+        descLower.includes('livepix') ||
+        descLower.includes('kmx servicos') ||
+        descLower.includes('kmx serviços') ||
+        descLower.includes('servicos de cobrancas') ||
+        descLower.includes('serviços de cobranças')
+      ) {
+        nomeCategoria = 'Serviços';
+
+      // 10.4) EMPRESAS (OUTROS) - tem cara de CNPJ / empresa mas não bateu em nada acima
+      } else if (
+        descLower.includes('/0001-') ||
+        descLower.includes('ltda') ||
+        descLower.includes(' s/a') ||
+        descLower.includes(' s.a') ||
+        descLower.includes('comercio') ||
+        descLower.includes('comércio') ||
+        descLower.includes('distribuidora') ||
+        descLower.includes('imobiliaria') ||
+        descLower.includes('imobiliária')
+      ) {
+        nomeCategoria = 'Empresas (Outros)';
+
+      // 11) Se nada bateu: Outros
+      } else {
+        nomeCategoria = 'Outros';
+      }
     }
 
-    const encontrada = cats.find((c) => c.nome.toLowerCase() === nomeCategoria.toLowerCase());
+    // Procurar categoria pelo nome
+    const encontrada = cats.find(
+      (c) => c.nome.toLowerCase() === nomeCategoria.toLowerCase()
+    );
     if (encontrada) return encontrada.id;
 
-    const categoriaPadrao = cats.find((c) => c.nome.toLowerCase() === 'outros');
+    // Fallback: tentar "Outros"
+    const categoriaPadrao = cats.find(
+      (c) => c.nome.toLowerCase() === 'outros'
+    );
     return categoriaPadrao ? categoriaPadrao.id : null;
   };
 
@@ -206,7 +498,7 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
 
     if (file.name.toLowerCase().endsWith('.pdf')) {
       setToast({
-        message: 'Aviso: Para extratos em PDF, configure uma API de conversão. Use o formato .ofx para processamento imediato nativo!',
+        message: 'Aviso: Use o formato .ofx para processamento imediato!',
         type: 'error',
       });
       return;
@@ -240,7 +532,10 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
       const minDate = new Date(Math.min(...datas)).toISOString().split('T')[0];
       const maxDate = new Date(Math.max(...datas)).toISOString().split('T')[0];
 
-      const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+      const meses = [
+        'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+      ];
       const refDate = new Date(minDate);
       const periodoReferencia = `${meses[refDate.getMonth()]} ${refDate.getFullYear()}`;
 
@@ -282,7 +577,9 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
         categoria_id: identificarCategoria(t.descricao, t.tipo, cats),
       }));
 
-      const { error: transacoesError } = await supabase.from('transacoes').insert(transacoesProntas);
+      const { error: transacoesError } = await supabase
+        .from('transacoes')
+        .insert(transacoesProntas);
 
       if (transacoesError) throw transacoesError;
 
@@ -309,7 +606,7 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
         onSelectionChange(limposParaEnviar);
       }
 
-      setToast({ message: 'Extrato real carregado e computado com sucesso!', type: 'success' });
+      setToast({ message: 'Extrato carregado com sucesso!', type: 'success' });
     } catch (error: any) {
       console.error('Erro no processamento do extrato:', error);
       setToast({
@@ -391,7 +688,9 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Extratos</h1>
-        <p className="text-gray-500 dark:text-gray-400">Carregue e gerencie seus extratos bancários reais</p>
+        <p className="text-gray-500 dark:text-gray-400">
+          Carregue e gerencie seus extratos bancários reais
+        </p>
       </div>
 
       <div
@@ -412,13 +711,18 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
                 <div className="w-16 h-16 mx-auto rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
                   <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
                 </div>
-                <p className="text-lg font-medium text-green-600 dark:text-green-400">Leitura Concluída!</p>
+                <p className="text-lg font-medium text-green-600 dark:text-green-400">
+                  Leitura Concluída!
+                </p>
               </>
             ) : (
               <>
                 <div className="relative w-16 h-16 mx-auto">
                   <div className="absolute inset-0 rounded-full border-4 border-gray-200 dark:border-gray-700"></div>
-                  <svg className="absolute inset-0 w-16 h-16 transform -rotate-90" viewBox="0 0 64 64">
+                  <svg
+                    className="absolute inset-0 w-16 h-16 transform -rotate-90"
+                    viewBox="0 0 64 64"
+                  >
                     <circle
                       cx="32"
                       cy="32"
@@ -437,8 +741,12 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
                   </div>
                 </div>
                 <div>
-                  <p className="text-lg font-medium text-gray-900 dark:text-white">Processando extrato bancário real...</p>
-                  <p className="text-sm text-blue-600 dark:text-blue-400 mt-1 truncate max-w-xs mx-auto">{uploadFileName}</p>
+                  <p className="text-lg font-medium text-gray-900 dark:text-white">
+                    Processando extrato bancário...
+                  </p>
+                  <p className="text-sm text-blue-600 dark:text-blue-400 mt-1 truncate max-w-xs mx-auto">
+                    {uploadFileName}
+                  </p>
                 </div>
               </>
             )}
@@ -446,8 +754,12 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
         ) : (
           <label className="cursor-pointer block">
             <Upload className="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500 mb-4" />
-            <p className="text-lg font-medium text-gray-900 dark:text-white mb-2">Arraste seu extrato .OFX aqui</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">ou clique para selecionar do computador</p>
+            <p className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              Arraste seu extrato .OFX aqui
+            </p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              ou clique para selecionar do computador
+            </p>
             <span className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-blue-500 hover:bg-blue-600 text-white font-medium transition-colors">
               <File className="w-5 h-5" /> Selecionar Arquivo
             </span>
@@ -481,7 +793,10 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
         ) : (
           <div className="divide-y divide-gray-200 dark:divide-gray-700">
             {extratos.map((extrato) => (
-              <div key={extrato.id} className="p-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+              <div
+                key={extrato.id}
+                className="p-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+              >
                 <button
                   onClick={() => toggleExtratoSelection(extrato)}
                   className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${
@@ -496,7 +811,9 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
                   <FileText className="w-6 h-6 text-green-600 dark:text-green-400" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-gray-900 dark:text-white truncate">{extrato.nome_arquivo}</p>
+                  <p className="font-medium text-gray-900 dark:text-white truncate">
+                    {extrato.nome_arquivo}
+                  </p>
                   <div className="flex items-center gap-4 mt-1">
                     <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
                       <Calendar className="w-4 h-4" /> {extrato.periodo_referencia}
@@ -509,11 +826,15 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
                 <div className="hidden sm:flex items-center gap-6 text-sm">
                   <div className="text-right">
                     <p className="text-gray-500 dark:text-gray-400">Receitas</p>
-                    <p className="font-medium text-green-600 dark:text-green-400">{formatCurrency(extrato.total_receitas)}</p>
+                    <p className="font-medium text-green-600 dark:text-green-400">
+                      {formatCurrency(extrato.total_receitas)}
+                    </p>
                   </div>
                   <div className="text-right">
                     <p className="text-gray-500 dark:text-gray-400">Despesas</p>
-                    <p className="font-medium text-red-600 dark:text-red-400">{formatCurrency(extrato.total_despesas)}</p>
+                    <p className="font-medium text-red-600 dark:text-red-400">
+                      {formatCurrency(extrato.total_despesas)}
+                    </p>
                   </div>
                 </div>
                 <button
@@ -532,11 +853,16 @@ export function ExtratosPage({ selectedExtratos, onSelectionChange }: ExtratosPa
         <AlertCircle className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
         <div className="text-sm text-blue-700 dark:text-blue-300">
           <p className="font-medium">Dica:</p>
-          <p>Marque os extratos salvos usando as caixas de seleção à esquerda para alimentar os gráficos do Dashboard.</p>
+          <p>
+            Marque os extratos salvos usando as caixas de seleção à esquerda para alimentar os
+            gráficos do Dashboard.
+          </p>
         </div>
       </div>
 
-      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      {toast && (
+        <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />
+      )}
     </div>
   );
 }

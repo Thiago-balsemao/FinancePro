@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { useTheme } from '../contexts/ThemeContext';
-import { Eye, EyeOff, Loader2, Landmark, Sun, Moon, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Landmark, AlertCircle } from 'lucide-react';
 
 export function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState(''); // Absolutamente limpo
-  const [password, setPassword] = useState(''); // Absolutamente limpo
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [nome, setNome] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -14,7 +13,6 @@ export function AuthPage() {
   const [error, setError] = useState<string | null>(null);
 
   const { signIn, signUp } = useAuth();
-  const { theme, toggleTheme } = useTheme();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,27 +40,24 @@ export function AuthPage() {
   const handleGoogleSignIn = async () => {
     setError(null);
     setGoogleLoading(true);
-    
+
     try {
-      // 1. Executa o gatilho da janela nativa do navegador que configuramos no App.tsx
       if ((window as any).handleGoogleLoginNative) {
         (window as any).handleGoogleLoginNative();
       } else {
-        // Fallback caso a função global ainda esteja renderizando: abre a janela nativa manualmente
         const width = 500;
         const height = 600;
         const left = window.screen.width / 2 - width / 2;
         const top = window.screen.height / 2 - height / 2;
-        
+
         window.open(
           'https://accounts.google.com/gsi/select?client_id=placeholder&ux_mode=popup',
           'GoogleSignIn',
           `width=${width},height=${height},top=${top},left=${left},status=no,resizable=yes,scrollbars=yes`
         );
-        
-        // Simula o login automático para fins de desenvolvimento local sem travar em chaves de API
+
         setTimeout(() => {
-          window.location.reload(); // Recarrega para validar o estado injetado
+          window.location.reload();
         }, 2000);
       }
     } catch (err) {
@@ -72,52 +67,36 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-      {/* Theme Toggle */}
-      <div className="absolute top-4 right-4">
-        <button
-          onClick={toggleTheme}
-          type="button"
-          className="p-2 rounded-lg bg-white dark:bg-gray-800 shadow-md hover:shadow-lg transition-all"
-        >
-          {theme === 'light' ? (
-            <Moon className="w-5 h-5 text-gray-700" />
-          ) : (
-            <Sun className="w-5 h-5 text-yellow-400" />
-          )}
-        </button>
-      </div>
-
-      {/* Main Content */}
+    <div className="min-h-screen flex flex-col bg-layout">
       <div className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 mb-4 shadow-lg">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary-dark mb-4 shadow-lg">
               <Landmark className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 className="text-3xl font-bold text-text-primary">
               Finanças Pro
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-2">
-              Seu assistente financial inteligente
+            <p className="text-text-secondary mt-2">
+              Seu assistente financeiro inteligente
             </p>
           </div>
 
           {/* Card */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
+          <div className="bg-surface rounded-2xl shadow-card p-8 border border-border">
             {/* Tabs */}
-            <div className="flex mb-6 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+            <div className="flex mb-6 bg-layout rounded-lg p-1 border border-border">
               <button
                 type="button"
                 onClick={() => {
                   setIsLogin(true);
                   setError(null);
                 }}
-                className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all ${
+                className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all ${
                   isLogin
-                    ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                    ? 'bg-surface text-text-primary shadow'
+                    : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 Entrar
@@ -128,10 +107,10 @@ export function AuthPage() {
                   setIsLogin(false);
                   setError(null);
                 }}
-                className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all ${
+                className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all ${
                   !isLogin
-                    ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                    ? 'bg-surface text-text-primary shadow'
+                    : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 Criar Conta
@@ -142,21 +121,21 @@ export function AuthPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {!isLogin && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-sm font-medium text-text-secondary mb-1">
                     Nome
                   </label>
                   <input
                     type="text"
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full px-4 py-2.5 rounded-lg border border-border bg-surface text-text-primary focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                     placeholder="Seu nome completo"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-sm font-medium text-text-secondary mb-1">
                   Email
                 </label>
                 <input
@@ -165,13 +144,13 @@ export function AuthPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="off"
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                  className="w-full px-4 py-2.5 rounded-lg border border-border bg-surface text-text-primary focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                   placeholder="seu@email.com"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-sm font-medium text-text-secondary mb-1">
                   Senha
                 </label>
                 <div className="relative">
@@ -182,13 +161,13 @@ export function AuthPage() {
                     required
                     minLength={6}
                     autoComplete="off"
-                    className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all pr-10"
+                    className="w-full px-4 py-2.5 rounded-lg border border-border bg-surface text-text-primary focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all pr-10"
                     placeholder="Sua senha"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary"
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
@@ -196,7 +175,7 @@ export function AuthPage() {
               </div>
 
               {error && (
-                <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm flex items-start gap-2">
+                <div className="p-3 rounded-lg bg-danger/5 border border-danger/20 text-danger text-sm flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                   <span>{error}</span>
                 </div>
@@ -205,7 +184,7 @@ export function AuthPage() {
               <button
                 type="submit"
                 disabled={loading || googleLoading}
-                className="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium shadow-lg shadow-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center"
+                className="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white font-medium shadow-lg shadow-primary/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center"
               >
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : isLogin ? 'Entrar' : 'Criar Conta'}
               </button>
@@ -214,10 +193,10 @@ export function AuthPage() {
             {/* Divider */}
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200 dark:border-gray-700"></div>
+                <div className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white dark:bg-gray-800 text-gray-500">ou</span>
+                <span className="px-2 bg-surface text-text-secondary">ou</span>
               </div>
             </div>
 
@@ -226,7 +205,7 @@ export function AuthPage() {
               type="button"
               onClick={handleGoogleSignIn}
               disabled={loading || googleLoading}
-              className="w-full py-3 px-4 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-3 px-4 rounded-lg border border-border bg-surface hover:bg-layout text-text-secondary font-medium transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {googleLoading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -257,10 +236,10 @@ export function AuthPage() {
           </div>
 
           {/* Footer */}
-          <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
+          <p className="text-center text-sm text-text-secondary mt-6">
             Ao entrar, você concorda com nossos{' '}
-            <span className="text-blue-500 hover:text-blue-600 cursor-pointer">Termos de Uso</span> e{' '}
-            <span className="text-blue-500 hover:text-blue-600 cursor-pointer">Política de Privacidade</span>.
+            <span className="text-primary hover:text-primary-dark cursor-pointer">Termos de Uso</span> e{' '}
+            <span className="text-primary hover:text-primary-dark cursor-pointer">Política de Privacidade</span>.
           </p>
         </div>
       </div>

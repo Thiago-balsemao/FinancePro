@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Target, Plus, CreditCard as Edit2, Trash2, Check, Calendar, DollarSign } from 'lucide-react';
+import { Target, Plus, Edit2, Trash2, Check, Calendar, DollarSign } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { Meta } from '../types/database';
 import { useAuth } from '../contexts/AuthContext';
@@ -181,20 +181,20 @@ export function MetasPage() {
   const completedMetas = metas.filter((m) => m.status === 'concluida');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-5xl mx-auto"> {/* Adicionado mx-auto e aumentado max-w */}
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-2xl font-semibold text-text-primary">
             Metas Financeiras
           </h1>
-          <p className="text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-text-secondary">
             Defina e acompanhe seus objetivos
           </p>
         </div>
         <button
           onClick={() => handleOpenModal()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500 hover:bg-blue-600 text-white font-medium transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-medium transition-colors"
         >
           <Plus className="w-5 h-5" />
           Nova Meta
@@ -206,7 +206,7 @@ export function MetasPage() {
           {[1, 2].map((i) => (
             <div
               key={i}
-              className="h-48 bg-gray-100 dark:bg-gray-700 rounded-xl animate-pulse"
+              className="h-48 bg-surface rounded-xl animate-pulse border border-border" // Ajustado para bg-surface e border
             />
           ))}
         </div>
@@ -215,7 +215,7 @@ export function MetasPage() {
           {/* Active Goals */}
           {activeMetas.length > 0 && (
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              <h2 className="text-lg font-semibold text-text-primary mb-4">
                 Em Andamento ({activeMetas.length})
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -226,19 +226,19 @@ export function MetasPage() {
                   return (
                     <div
                       key={meta.id}
-                      className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6"
+                      className="bg-surface rounded-xl border border-border p-6" // Ajustado para bg-surface e border
                     >
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                            <Target className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center"> {/* Ajustado para bg-primary/10 */}
+                            <Target className="w-6 h-6 text-primary" /> {/* Ajustado para text-primary */}
                           </div>
                           <div>
-                            <h3 className="font-semibold text-gray-900 dark:text-white">
+                            <h3 className="font-semibold text-text-primary"> {/* Ajustado para text-text-primary */}
                               {meta.titulo}
                             </h3>
                             {meta.descricao && (
-                              <p className="text-sm text-gray-500 dark:text-gray-400">
+                              <p className="text-sm text-text-secondary"> {/* Ajustado para text-text-secondary */}
                                 {meta.descricao}
                               </p>
                             )}
@@ -247,13 +247,13 @@ export function MetasPage() {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleOpenModal(meta)}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                            className="p-1.5 rounded-lg text-text-secondary hover:text-primary hover:bg-layout transition-colors" // Ajustado cores e bg
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleDeleteMeta(meta.id)}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                            className="p-1.5 rounded-lg text-text-secondary hover:text-danger hover:bg-danger/10 transition-colors" // Ajustado cores e bg
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -264,20 +264,20 @@ export function MetasPage() {
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <DollarSign className="w-4 h-4 text-gray-500" />
-                            <span className="text-gray-600 dark:text-gray-400">
+                            <DollarSign className="w-4 h-4 text-text-secondary" /> {/* Ajustado para text-text-secondary */}
+                            <span className="text-text-secondary"> {/* Ajustado para text-text-secondary */}
                               {formatCurrency(meta.valor_atual)} /{' '}
                               {formatCurrency(meta.valor_meta)}
                             </span>
                           </div>
-                          <span className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                          <span className="text-lg font-bold text-primary"> {/* Ajustado para text-primary */}
                             {percentage.toFixed(0)}%
                           </span>
                         </div>
 
-                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div className="h-3 bg-layout rounded-full overflow-hidden"> {/* Ajustado para bg-layout */}
                           <div
-                            className="h-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-500"
+                            className="h-full bg-gradient-to-r from-primary to-primary-dark transition-all duration-500" // Ajustado para primary
                             style={{ width: `${Math.min(percentage, 100)}%` }}
                           />
                         </div>
@@ -285,14 +285,14 @@ export function MetasPage() {
                         {/* Deadline */}
                         {daysRemaining !== null && (
                           <div className="flex items-center gap-2 text-sm">
-                            <Calendar className="w-4 h-4 text-gray-500" />
+                            <Calendar className="w-4 h-4 text-text-secondary" /> {/* Ajustado para text-text-secondary */}
                             <span
                               className={
                                 daysRemaining < 0
-                                  ? 'text-red-500'
+                                  ? 'text-danger' // Atrasado
                                   : daysRemaining < 30
-                                  ? 'text-yellow-500'
-                                  : 'text-gray-500 dark:text-gray-400'
+                                  ? 'text-warning' // Perto do fim
+                                  : 'text-text-secondary' // Normal
                               }
                             >
                               {daysRemaining < 0
@@ -313,7 +313,7 @@ export function MetasPage() {
                                 meta.valor_atual + meta.valor_meta * 0.1
                               )
                             }
-                            className="flex-1 py-2 px-3 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium transition-colors"
+                            className="flex-1 py-2 px-3 rounded-lg bg-layout hover:bg-layout/70 text-text-primary text-sm font-medium transition-colors" // Ajustado para bg-layout e text-text-primary
                           >
                             +10%
                           </button>
@@ -324,7 +324,7 @@ export function MetasPage() {
                                 meta.valor_atual + meta.valor_meta * 0.25
                               )
                             }
-                            className="flex-1 py-2 px-3 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium transition-colors"
+                            className="flex-1 py-2 px-3 rounded-lg bg-layout hover:bg-layout/70 text-text-primary text-sm font-medium transition-colors" // Ajustado para bg-layout e text-text-primary
                           >
                             +25%
                           </button>
@@ -335,7 +335,7 @@ export function MetasPage() {
                                 meta.valor_atual + 100
                               )
                             }
-                            className="flex-1 py-2 px-3 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium transition-colors"
+                            className="flex-1 py-2 px-3 rounded-lg bg-layout hover:bg-layout/70 text-text-primary text-sm font-medium transition-colors" // Ajustado para bg-layout e text-text-primary
                           >
                             +R$100
                           </button>
@@ -350,31 +350,31 @@ export function MetasPage() {
 
           {/* Completed Goals */}
           {completedMetas.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div className="mt-8"> {/* Adicionado mt-8 para espaçamento */}
+              <h2 className="text-lg font-semibold text-text-primary mb-4"> {/* Ajustado para text-text-primary */}
                 Concluídas ({completedMetas.length})
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {completedMetas.map((meta) => (
                   <div
                     key={meta.id}
-                    className="bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800 p-6"
+                    className="bg-success/10 rounded-xl border border-success/40 p-6" // Ajustado para bg-success/10 e border-success/40
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                        <Check className="w-6 h-6 text-green-600 dark:text-green-400" />
+                      <div className="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center"> {/* Ajustado para bg-success/10 */}
+                        <Check className="w-6 h-6 text-success" /> {/* Ajustado para text-success */}
                       </div>
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 dark:text-white">
+                        <h3 className="font-semibold text-text-primary"> {/* Ajustado para text-text-primary */}
                           {meta.titulo}
                         </h3>
-                        <p className="text-sm text-green-600 dark:text-green-400 font-medium">
+                        <p className="text-sm text-success font-medium"> {/* Ajustado para text-success */}
                           {formatCurrency(meta.valor_meta)} alcançado!
                         </p>
                       </div>
                       <button
                         onClick={() => handleDeleteMeta(meta.id)}
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                        className="p-1.5 rounded-lg text-text-secondary hover:text-danger hover:bg-danger/10 transition-colors" // Ajustado cores e bg
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -387,19 +387,19 @@ export function MetasPage() {
 
           {/* Empty State */}
           {metas.length === 0 && (
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-12 border border-gray-200 dark:border-gray-700 text-center">
-              <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center mx-auto mb-4">
-                <Target className="w-10 h-10 text-gray-400 dark:text-gray-500" />
+            <div className="bg-surface rounded-xl p-12 border border-border text-center"> {/* Ajustado para bg-surface e border */}
+              <div className="w-20 h-20 rounded-full bg-layout flex items-center justify-center mx-auto mb-4"> {/* Ajustado para bg-layout */}
+                <Target className="w-10 h-10 text-text-secondary" /> {/* Ajustado para text-text-secondary */}
               </div>
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              <h3 className="text-lg font-medium text-text-primary mb-2"> {/* Ajustado para text-text-primary */}
                 Nenhuma meta definida
               </h3>
-              <p className="text-gray-500 dark:text-gray-400 mb-6">
+              <p className="text-text-secondary mb-6"> {/* Ajustado para text-text-secondary */}
                 Comece criando sua primeira meta financeira
               </p>
               <button
                 onClick={() => handleOpenModal()}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-blue-500 hover:bg-blue-600 text-white font-medium transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary hover:bg-primary-dark text-white font-medium transition-colors" // Ajustado para primary
               >
                 <Plus className="w-5 h-5" />
                 Criar Meta
@@ -416,14 +416,14 @@ export function MetasPage() {
             className="absolute inset-0 bg-black/50"
             onClick={handleCloseModal}
           />
-          <div className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-md w-full p-6">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
+          <div className="relative bg-surface rounded-2xl shadow-xl max-w-md w-full p-6"> {/* Ajustado para bg-surface */}
+            <h2 className="text-xl font-semibold text-text-primary mb-6"> {/* Ajustado para text-text-primary */}
               {editingMeta ? 'Editar Meta' : 'Nova Meta'}
             </h2>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-sm font-medium text-text-secondary mb-1"> {/* Ajustado para text-text-secondary */}
                   Título
                 </label>
                 <input
@@ -431,31 +431,31 @@ export function MetasPage() {
                   value={titulo}
                   onChange={(e) => setTitulo(e.target.value)}
                   required
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                  className="w-full px-4 py-2.5 rounded-lg border border-border bg-layout text-text-primary focus:ring-2 focus:ring-primary focus:border-transparent outline-none" // Ajustado para bg-layout e text-text-primary
                   placeholder="Ex: Viagem de férias"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-sm font-medium text-text-secondary mb-1"> {/* Ajustado para text-text-secondary */}
                   Descrição (opcional)
                 </label>
                 <textarea
                   value={descricao}
                   onChange={(e) => setDescricao(e.target.value)}
                   rows={2}
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none resize-none"
+                  className="w-full px-4 py-2.5 rounded-lg border border-border bg-layout text-text-primary focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none" // Ajustado para bg-layout e text-text-primary
                   placeholder="Detalhes da meta"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-sm font-medium text-text-secondary mb-1"> {/* Ajustado para text-text-secondary */}
                     Valor da Meta
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary text-sm"> {/* Ajustado para text-text-secondary */}
                       R$
                     </span>
                     <input
@@ -465,18 +465,18 @@ export function MetasPage() {
                       required
                       min="0"
                       step="0.01"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-border bg-layout text-text-primary focus:ring-2 focus:ring-primary focus:border-transparent outline-none" // Ajustado para bg-layout e text-text-primary
                       placeholder="0,00"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-sm font-medium text-text-secondary mb-1"> {/* Ajustado para text-text-secondary */}
                     Valor Atual
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary text-sm"> {/* Ajustado para text-text-secondary */}
                       R$
                     </span>
                     <input
@@ -485,7 +485,7 @@ export function MetasPage() {
                       onChange={(e) => setValorAtual(e.target.value)}
                       min="0"
                       step="0.01"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-border bg-layout text-text-primary focus:ring-2 focus:ring-primary focus:border-transparent outline-none" // Ajustado para bg-layout e text-text-primary
                       placeholder="0,00"
                     />
                   </div>
@@ -493,14 +493,14 @@ export function MetasPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-sm font-medium text-text-secondary mb-1"> {/* Ajustado para text-text-secondary */}
                   Data Limite (opcional)
                 </label>
                 <input
                   type="date"
                   value={dataLimite}
                   onChange={(e) => setDataLimite(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                  className="w-full px-4 py-2.5 rounded-lg border border-border bg-layout text-text-primary focus:ring-2 focus:ring-primary focus:border-transparent outline-none" // Ajustado para bg-layout e text-text-primary
                 />
               </div>
 
@@ -508,13 +508,13 @@ export function MetasPage() {
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="flex-1 py-2.5 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium transition-colors"
+                  className="flex-1 py-2.5 rounded-lg bg-layout hover:bg-layout/70 text-text-primary font-medium transition-colors" // Ajustado para bg-layout e text-text-primary
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-lg bg-blue-500 hover:bg-blue-600 text-white font-medium transition-colors"
+                  className="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-medium transition-colors" // Ajustado para primary
                 >
                   {editingMeta ? 'Salvar' : 'Criar'}
                 </button>
