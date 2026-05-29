@@ -93,7 +93,7 @@ export function Sidebar({
             // --- Estado Expandido ---
             <>
               <img
-                src="src\imgs\gatinho.png"
+                src="imgs\gatinho.png"
                 alt="Seu Logo"
                 className="h-8 w-auto"
               />
@@ -110,7 +110,7 @@ export function Sidebar({
             // --- Estado Colapsado ---
             <>
               <img
-                src="src\imgs\gatinho.png"
+                src="imgs\gatinho.png"
                 alt="Logo"
                 className="h-10 w-10" // <--- ALTERADO AQUI: de h-9 w-9 para h-10 w-10
               />
